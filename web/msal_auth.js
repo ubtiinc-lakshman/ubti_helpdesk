@@ -1,8 +1,13 @@
 
+require('dotenv').config();
+
+const clientId = process.env.CLIENT_ID;
+const authority = process.env.AUTHORITY;
+
 const msalConfig = {
     auth: {
-        clientId: "d5a4b118-30d4-4267-9dcf-155588932b05",
-        authority: "https://login.microsoftonline.com/common",
+        clientId: clientId,
+        authority: authority,
         redirectUri: window.location.origin,
     }
 };

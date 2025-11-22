@@ -58,6 +58,28 @@ android {
             signingConfig signingConfigs.debug
         }
     }
+    flavorDimensions "env"
+    productFlavors {
+        dev {
+            dimension "env"
+            applicationIdSuffix ".dev"
+            versionNameSuffix "-dev"
+            buildConfigField "String", "BASE_URL", "\"https://api-dev.example.com\""
+            buildConfigField "String", "OPENAI_API_KEY", "\"dev-key\""
+        }
+        staging {
+            dimension "env"
+            applicationIdSuffix ".staging"
+            versionNameSuffix "-staging"
+            buildConfigField "String", "BASE_URL", "\"https://api-staging.example.com\""
+            buildConfigField "String", "OPENAI_API_KEY", "\"staging-key\""
+        }
+        prod {
+            dimension "env"
+            buildConfigField "String", "BASE_URL", "\"https://api.example.com\""
+            buildConfigField "String", "OPENAI_API_KEY", "\"prod-key\""
+        }
+    }
 }
 
 flutter {

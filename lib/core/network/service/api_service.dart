@@ -1,15 +1,12 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
+import 'package:ubti_helpdesk/config/api_config.dart';
 
 class ApiService {
-  static const String baseUrl = "https://ubti-stage-df-admin.azurewebsites.net";
-  static const String forgotPassword = "/api/v1/Auth/ForgotPassword";
-  static const String IsRegistered = "/api/v1/Auth/IsRegistered";
-  static const String token = "/common/oauth2/v2.0/token";
-
   static Future<Map<String, dynamic>> login(
       String email, String password) async {
-    final url = Uri.parse("$baseUrl/auth/login");
+    final url = Uri.parse(ApiConfig.authLogin);
 
     final response = await http.post(
       url,

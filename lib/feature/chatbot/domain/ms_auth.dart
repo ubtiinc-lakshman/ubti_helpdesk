@@ -6,49 +6,19 @@ import 'package:http/http.dart' as http;
 import 'package:jwt_decode/jwt_decode.dart';
 
 import '../../../services/microsoft_auth_service.dart';
-
 final FlutterAppAuth appAuth = FlutterAppAuth();
 final storage = FlutterSecureStorage();
-const String clientId = "d5a4b118-30d4-4267-9dcf-155588932b05";
-const String tenantId = "common/oauth2";
 
-// Microsoft endpoints
-const String issuer = "https://login.microsoftonline.com/$tenantId/v2.0";
-
-const String redirectUri =
-    "https://ubti-stage-df-admin.azurewebsites.net/auth/login";
-
-const List<String> scopes = [
-  "openid",
-  "email",
-  "profile",
-  "offline_access",
-  "https://graph.microsoft.com/User.Read",
-  // Add Fabric/PowerBI scopes if required
-  // "https://analysis.windows.net/powerbi/api/.default"
-];
 
 Future<String?> loginWithMicrosoft() async {
-  print(clientId);
-  print(redirectUri);
   String? microsoftToken;
   final auth = MicrosoftAuthService();
-  final request = AuthorizationTokenRequest(
-    clientId,
-    redirectUri,
-    serviceConfiguration: const AuthorizationServiceConfiguration(
-      authorizationEndpoint: "$issuer/oauth2/v2.0/authorize",
-      tokenEndpoint: "$issuer/oauth2/v2.0/token",
-    ),
-    scopes: scopes,
-  );
   microsoftToken = await auth.signIn();
-  //final result = await appAuth.authorizeAndExchangeCode(request);
 
   if (microsoftToken == null) return null;
 
   await storage.write(key: "ms_access_token", value: microsoftToken);
-  print("Access Token: ${microsoftToken}");
+  print("Access Token: $microsoftToken");
   print("Refresh Token stored");
   return microsoftToken;
 }
@@ -130,7 +100,6 @@ Map<String, dynamic> buildDfLoginBody(String accessToken) {
     "AuthenticationTypeCode": "MS"
   };
 }
-
 String? getUserName(String token) {
   // Parse JWT payload
   Map<String, dynamic> payload = Jwt.parseJwt(token);
