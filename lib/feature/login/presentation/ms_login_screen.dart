@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../services/microsoft_auth_service.dart';
+import '../../../services/microsoft_auth_service.dart';
 
 class MicrosoftLoginPage extends StatefulWidget {
   const MicrosoftLoginPage({super.key});

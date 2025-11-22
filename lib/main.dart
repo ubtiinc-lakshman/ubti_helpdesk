@@ -9,7 +9,7 @@ import 'package:ubti_helpdesk/services/azure_ticket_service.dart';
 import 'core/network/api_client.dart';
 import 'feature/chatbot/data/chat_repository.dart';
 import 'feature/chatbot/presentaion/chat_bloc.dart';
-import 'feature/login/login_screen_new.dart';
+import 'feature/login/presentation/login_screen_new.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
