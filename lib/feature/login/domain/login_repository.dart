@@ -1,5 +1,7 @@
-import 'login_model.dart';
+import '../data/login_dto.dart';
 
 abstract class AuthRepository {
-  Future<UserModelEntity> login(String email, String password);
+  Future<UserDataModel?> loginWithUserName(String email, String password);
+
+  Future<UserDataModel?> loginInViaFabric(String msToken);
 }

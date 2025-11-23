@@ -7,21 +7,24 @@ class MsalMobile {
   static final scopes = ["openid", "profile", "email"];
 
   late final PublicClientApplication pca;
+  bool _initialized = false;
 
+  /// Call this before login
   Future<void> init() async {
-    pca = await PublicClientApplication.createPublicClientApplication(
-      clientId,
-      authority: authority,
-      redirectUri: "msauth.com.example.ubti_helpdesk://auth",
-    );
+    if (!_initialized) {
+      pca = await PublicClientApplication.createPublicClientApplication(
+        clientId,
+        authority: authority,
+        redirectUri: "msauth.com.example.ubti_helpdesk://auth",
+      );
+      _initialized = true;
+    }
   }
 
   Future<String?> login() async {
+    if (!_initialized) await init(); // ✅ ensure initialization
     try {
-      // acquireToken takes ONLY a List<String>
-      final token = await pca.acquireToken(["openid", "email", "profile"]);
-
-      // It returns a String, so you return it directly
+      final token = await pca.acquireToken(scopes);
       return token;
     } catch (e) {
       print("MSAL login error: $e");
@@ -30,7 +33,7 @@ class MsalMobile {
   }
 
   Future<void> signOut() async {
+    if (!_initialized) await init();
     await pca.logout();
   }
-
 }

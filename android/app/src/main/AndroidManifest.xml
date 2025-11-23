@@ -1,8 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application
-        android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:name="${applicationName}"
         android:label="ubti_helpdesk">
         <activity
             android:name=".MainActivity"
@@ -26,7 +26,6 @@
             <!-- added for aad oauth steps below -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
-
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
@@ -40,10 +39,9 @@
 
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-
                 <data
-                    android:host="com.example.ubti_helpdesk"
                     android:path="/auth"
+                    android:host="com.example.ubti_helpdesk"
                     android:scheme="msauth" />
             </intent-filter>
         </activity>

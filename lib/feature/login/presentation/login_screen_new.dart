@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ubti_helpdesk/feature/chatbot/presentaion/chat_screen.dart';
 
-import '../../../core/network/service/api_service.dart';
-import '../../chatbot/domain/ms_auth.dart';
 import 'bloc/login_bloc.dart';
+import 'bloc/login_event.dart';
 import 'bloc/login_state.dart';
 import 'ms_login_screen.dart';
 
@@ -21,33 +19,6 @@ class _LoginScreenState extends State<LoginScreenNew> {
   final _passwordController = TextEditingController();
   bool isLoading = false;
 
-  Future<void> login() async {
-    setState(() => isLoading = true);
-
-    try {
-      final result = await ApiService.login(
-        _emailController.text.trim(),
-        _passwordController.text.trim(),
-      );
-
-      final token = result["token"]; // adjust based on your API
-
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      await prefs.setString("token", token);
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const ChatScreen()),
-      );
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
-    }
-
-    setState(() => isLoading = false);
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -60,8 +31,8 @@ class _LoginScreenState extends State<LoginScreenNew> {
               ScaffoldMessenger.of(context)
                   .showSnackBar(SnackBar(content: Text(state.error)));
             }
+
             if (state is LoginSuccess) {
-              // Navigate to  ChatBox
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(builder: (_) => const ChatScreen()),
@@ -77,29 +48,38 @@ class _LoginScreenState extends State<LoginScreenNew> {
               children: [
                 TextField(
                   controller: _emailController,
-                  decoration: InputDecoration(labelText: "Email"),
+                  decoration: const InputDecoration(labelText: "Email"),
                 ),
                 TextField(
                   controller: _passwordController,
-                  decoration: InputDecoration(labelText: "Password"),
+                  decoration: const InputDecoration(labelText: "Password"),
                   obscureText: true,
                 ),
-                const SizedBox(height: 20),
-                isLoading
-                    ? CircularProgressIndicator()
-                    : ElevatedButton(
-                        onPressed: login,
-                    child: Text("Login"),
-                  ),
-                const ElevatedButton(
-                    onPressed: signInToFabric, child: Text("ms login")),
+
+                const SizedBox(height: 16),
+
+                // ✅ MS Login event
                 ElevatedButton(
-                    onPressed: () => Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const MicrosoftLoginPage()),
-                        ),
-                    child: Text("ms login screen"))
+                  onPressed: () {
+                    context.read<LoginBloc>().add(MSLoginButtonPressed());
+                  },
+                  child: const Text("MS Login Event"),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Navigate to Microsoft login screen
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const MicrosoftLoginPage(),
+                      ),
+                    );
+                  },
+                  child: const Text("MS Login Screen"),
+                ),
               ],
             );
           },

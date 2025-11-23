@@ -1,18 +1,31 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../domain/login_usecase_impl.dart';
+import '../../domain/login_user_logic.dart';
 import 'login_event.dart';
 import 'login_state.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
-  final LoginUser loginUser;
+  final LoginUserLogic loginUserLogic;
 
-  LoginBloc({required this.loginUser}) : super(LoginInitial()) {
+  LoginBloc({required this.loginUserLogic}) : super(LoginInitial()) {
     on<LoginButtonPressed>((event, emit) async {
       emit(LoginLoading());
       try {
-        final user = await loginUser(event.email, event.password);
-        emit(LoginSuccess(user));
+        final userState = await loginUserLogic.loginWithUserName(
+          event.email,
+          event.password,
+        );
+        emit(userState);
+      } catch (e) {
+        emit(LoginFailure(e.toString()));
+      }
+    });
+
+    on<MSLoginButtonPressed>((event, emit) async {
+      emit(LoginLoading());
+      try {
+        final userState = await loginUserLogic.loginViaMicrosoft();
+        emit(userState);
       } catch (e) {
         emit(LoginFailure(e.toString()));
       }
