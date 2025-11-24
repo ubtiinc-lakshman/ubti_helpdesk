@@ -124,3 +124,17 @@ id_ecdsa
 
 .vscode/
 
+# Flutter/Dart
+pubspec.lock
+
+
+# Firebase
+google-services.json
+GoogleService-Info.plist
+
+
+
+/.firebase/hosting.cHVibGlj.cache
+/.firebase/hosting.YnVpbGQvd2Vi.cache
+
+.firebase/
