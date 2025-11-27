@@ -27,7 +27,9 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         final userState = await loginUserLogic.loginViaMicrosoft();
         emit(userState);
       } catch (e) {
-        emit(LoginFailure(e.toString()));
+        final errorMessage = e?.toString() ?? 'Unknown error occurred';
+        print("ranjith on<MSLoginButtonPressed> :$errorMessage");
+        emit(LoginFailure(errorMessage));
       }
     });
   }

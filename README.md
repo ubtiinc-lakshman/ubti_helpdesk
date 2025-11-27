@@ -85,3 +85,8 @@ Start your app normally:
 - API keys may expire after inactivity; recreate them when needed.
 - Do **not** commit `.env` files or keys to GitHub.
 - If issues continue, repeat the steps with a brand-new project in AI Studio.
+
+flutter build web → production build
+firebase emulators:start --only hosting → local hosting environment
+Open http://localhost:5000 → test your app as it would behave after deployment
+Check console & network for issues

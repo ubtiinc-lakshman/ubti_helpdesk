@@ -1,5 +1,8 @@
 {
   "projects": {
-    "default": "ubtiincpoint"
-  }
+    "default": "ubtiincpoint",
+    "staging": "ubtiincpoint"
+  },
+  "targets": {},
+  "etags": {}
 }

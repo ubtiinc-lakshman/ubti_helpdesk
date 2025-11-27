@@ -8,15 +8,17 @@ class MicrosoftAuthService {
 
   /// Cross-platform Microsoft login
   Future<String?> signIn() async {
-    if (kIsWeb) {
-      // WEB → Use MSAL Browser (popup login)
-      final token = await microsoftWebLogin();
-      print("Web MSAL token: $token");
-      return token;
-    } else {
-      // MOBILE → Use MSAL Native SDK
+    if (!kIsWeb) {
+      print("Ranjith: mobile login");
       return await mobile.login();
     }
+
+    print("Ranjith: kIsWeb login");
+
+    String? token = await microsoftWebLogin();
+    print("Ranjith: Web MSAL token $token");
+
+    return token; // could be null if user cancelled or error occurred
   }
 
   /// 🚀 Logout Method

@@ -30,18 +30,49 @@
 
     <title>ubti_helpdesk</title>
     <link href="manifest.json" rel="manifest">
+    <!-- 1. Load MSAL -->
+    <script src="https://alcdn.msauth.net/browser/2.38.0/js/msal-browser.min.js"></script>
+
+    <!-- 1. Load your dynamic MSAL loader -->
+    <script src="login.js"></script>
+
+    <!-- 2. Call initialize immediately (this is VERY important) -->
+    <script>
+        console.log("Calling initializeMicrosoftSDK() early");
+        initializeMicrosoftSDK();
+    </script>
 
     <script>
         // The value below is injected by flutter build, do not touch.
         const serviceWorkerVersion = null;
     </script>
-    <!-- MSAL Browser -->
-    <script src="https://alcdn.msauth.net/browser/2.38.0/js/msal-browser.min.js"></script>
+    <script>
+        window._msalConfig = {
+          clientId: "d5a4b118-30d4-4267-9dcf-155588932b05",
+          authority: "https://login.microsoftonline.com/common",
+          redirectUri: window.location.origin,
+          scopes: ["openid", "profile", "email", "User.Read"]
+        };
+    </script>
+    <!-- <script>
+         // The value below is injected by flutter build, do not touch.
+         const serviceWorkerVersion = null;
+     </script>
+     &lt;!&ndash; MSAL Browser &ndash;&gt;
+     <script src="https://alcdn.msauth.net/browser/2.38.0/js/msal-browser.min.js"></script>-->
     <script src="msal_auth.js"></script>  <!-- your custom JS -->
+    <script>
+        self.window = self;
+         self.globalThis = self;
+    </script>
     <!-- This script adds the flutter initialization JS code -->
     <script defer src="flutter.js"></script>
 </head>
 <body>
+<script>
+    // Optional: Check that microsoftWebLogin exists before Flutter runs
+    console.log('MSAL and custom JS loaded:', !!window.microsoftWebLogin);
+</script>
 <script>
     window.addEventListener('load', function(ev) {
       // Download main.dart.js

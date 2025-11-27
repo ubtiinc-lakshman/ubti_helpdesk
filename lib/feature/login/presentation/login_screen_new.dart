@@ -28,6 +28,7 @@ class _LoginScreenState extends State<LoginScreenNew> {
         child: BlocConsumer<LoginBloc, LoginState>(
           listener: (context, state) {
             if (state is LoginFailure) {
+              print("ranjith error line");
               ScaffoldMessenger.of(context)
                   .showSnackBar(SnackBar(content: Text(state.error)));
             }
@@ -61,6 +62,7 @@ class _LoginScreenState extends State<LoginScreenNew> {
                 // ✅ MS Login event
                 ElevatedButton(
                   onPressed: () {
+                    print("ranjith event clicked");
                     context.read<LoginBloc>().add(MSLoginButtonPressed());
                   },
                   child: const Text("MS Login Event"),

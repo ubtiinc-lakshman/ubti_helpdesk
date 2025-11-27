@@ -23,6 +23,8 @@ class LoginUserLogic {
   Future<LoginState> loginInViaFabric(String msToken) async {
     var response = await repository.loginInViaFabric(msToken);
     if (response != null) {
+      print("Ranjith: token loginInViaFabric ${response.toString()}");
+
       var result = UserMapper.fromResult(response.result.first);
       return LoginSuccess(result);
     } else {
@@ -32,18 +34,27 @@ class LoginUserLogic {
 
   /// Microsoft login
   Future<LoginState> loginViaMicrosoft() async {
-    try {
-      final token = await msalService.signIn(); // MSAL safely initialized
-      if (token != null) {
-        // Optionally fetch user info from your backend using token
-        return loginInViaFabric(token); // or pass UserDataModel
-      } else {
-        return LoginFailure("Microsoft login failed");
-      }
-    } catch (e) {
-      return LoginFailure(e.toString());
+    //  try {
+    print("Ranjith: loginViaMicrosoft started ");
+
+    String? token = await msalService.signIn();
+    print("Ranjith: token returned from signIn $token");
+
+    if (token != null && token.isNotEmpty) {
+      LoginState result = await loginInViaFabric(token);
+      return result ?? LoginFailure("Microsoft login failed: null result");
+    } else {
+      return LoginFailure("Microsoft login failed or cancelled");
     }
-  }
+    }
+
+  /* catch (e, st) {
+      final errorMessage = e?.toString() ?? "Unknown error during MS login";
+      print("Ranjith: loginViaMicrosoft catch $errorMessage");
+      print(st);
+      return LoginFailure(errorMessage);
+    }
+  }*/
 
   Future<void> logoutMicrosoft() async {
     await msalService.signOut();

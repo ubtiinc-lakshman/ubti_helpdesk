@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -21,6 +23,7 @@ import 'feature/login/presentation/login_screen_new.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
   await dotenv.load(fileName: ".env");
 
   final apiClient = ApiClient();
@@ -43,33 +46,38 @@ Future<void> main() async {
   final authRemote = AuthRemoteDataSourceImpl(client);
   final authRepository = AuthRepositoryImpl(authRemote);
   final loginLogic = LoginUserLogic(authRepository, msalService);
-  runApp(
-    MultiRepositoryProvider(
-      providers: [
-        RepositoryProvider<AuthRemoteDataSource>.value(value: authRemote),
-        RepositoryProvider<AuthRepository>.value(value: authRepository),
-        RepositoryProvider<LoginUserLogic>.value(value: loginLogic),
-        RepositoryProvider.value(value: chatRepository),
-        RepositoryProvider.value(value: ticketService),
-      ],
-      child: MultiBlocProvider(
+  runZonedGuarded(() {
+    runApp(
+      MultiRepositoryProvider(
         providers: [
-          BlocProvider(
-            create: (context) => LoginBloc(
-              loginUserLogic: context.read<LoginUserLogic>(),
-            ),
-          ),
-          BlocProvider(
-            create: (context) => ChatBloc(
-              chatRepository: context.read<ChatRepository>(),
-              ticketService: context.read<TicketService>(),
-            ),
-          ),
+          RepositoryProvider<AuthRemoteDataSource>.value(value: authRemote),
+          RepositoryProvider<AuthRepository>.value(value: authRepository),
+          RepositoryProvider<LoginUserLogic>.value(value: loginLogic),
+          RepositoryProvider.value(value: chatRepository),
+          RepositoryProvider.value(value: ticketService),
         ],
-        child: MyApp(isLoggedIn: token != null),
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (context) => LoginBloc(
+                loginUserLogic: context.read<LoginUserLogic>(),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => ChatBloc(
+                chatRepository: context.read<ChatRepository>(),
+                ticketService: context.read<TicketService>(),
+              ),
+            ),
+          ],
+          child: MyApp(isLoggedIn: token != null),
+        ),
       ),
-    ),
-  );
+    );
+  }, (error, stack) {
+    print('Caught error: $error');
+    print('Stack trace: $stack');
+  });
 }
 
 class MyApp extends StatelessWidget {
