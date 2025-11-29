@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../common/widget/common_appbar.dart';
 import '../domain/message.dart';
 import 'chat_bloc.dart';
 import 'chat_event.dart';
@@ -41,78 +42,73 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBodyBehindAppBar: true, // makes AppBar sit over gradient
-      //   backgroundColor: Colors.black,
+    return CommonAppBarWrapper(
+      child: Scaffold(
+        extendBodyBehindAppBar: true, // makes AppBar sit over gradient
+        //   backgroundColor: Colors.black,
 
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: const Text(
-          'Ubtiinc AI Helpdesk',
-          style: TextStyle(color: Colors.black),
-        ),
-      ),
+        appBar: const CommonAppBar(title: "Ubtiinc AI Helpdesk"),
 
-      body: Stack(
-        children: [
-          SafeArea(
-            child: Column(
-              children: [
-                Expanded(
-                  child: BlocConsumer<ChatBloc, ChatState>(
-                    listener: (context, state) {
-                      if (state is ChatError) {
-                        final snack = SnackBar(content: Text(state.message));
-                        ScaffoldMessenger.of(context).showSnackBar(snack);
-                      }
-                      _scrollToBottomDelayed();
-                    },
-                    builder: (context, state) {
-                      List<Message> messages = [];
-                      if (state is ChatLoaded) messages = state.messages;
+        body: Stack(
+          children: [
+            SafeArea(
+              child: Column(
+                children: [
+                  Expanded(
+                    child: BlocConsumer<ChatBloc, ChatState>(
+                      listener: (context, state) {
+                        if (state is ChatError) {
+                          final snack = SnackBar(content: Text(state.message));
+                          ScaffoldMessenger.of(context).showSnackBar(snack);
+                        }
+                        _scrollToBottomDelayed();
+                      },
+                      builder: (context, state) {
+                        List<Message> messages = [];
+                        if (state is ChatLoaded) messages = state.messages;
 
-                      return ListView.builder(
-                        controller: _scrollController,
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 12, horizontal: 14),
-                        itemCount:
-                            messages.length + (state is ChatLoading ? 1 : 0),
-                        itemBuilder: (context, index) {
-                          if (index >= messages.length) {
-                            return const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 8),
-                              child: Row(
-                                children: [
-                                  SizedBox(width: 12),
-                                  Text(
-                                    "AI is typing...",
-                                    style: TextStyle(color: Colors.black45),
-                                  ),
-                                ],
-                              ),
+                        return ListView.builder(
+                          controller: _scrollController,
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 12, horizontal: 14),
+                          itemCount:
+                              messages.length + (state is ChatLoading ? 1 : 0),
+                          itemBuilder: (context, index) {
+                            if (index >= messages.length) {
+                              return const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 8),
+                                child: Row(
+                                  children: [
+                                    SizedBox(width: 12),
+                                    Text(
+                                      "AI is typing...",
+                                      style: TextStyle(color: Colors.black45),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }
+
+                            final msg = messages[index];
+                            final isUser = msg.role == Role.user;
+
+                            return Align(
+                              alignment: isUser
+                                  ? Alignment.centerRight
+                                  : Alignment.centerLeft,
+                              child: _glassBubble(msg.content, isUser),
                             );
-                          }
-
-                          final msg = messages[index];
-                          final isUser = msg.role == Role.user;
-
-                          return Align(
-                            alignment: isUser
-                                ? Alignment.centerRight
-                                : Alignment.centerLeft,
-                            child: _glassBubble(msg.content, isUser),
-                          );
-                        },
-                      );
-                    },
+                          },
+                        );
+                      },
+                    ),
                   ),
-                ),
-                _buildInputArea(),
-              ],
+                  _buildInputArea(),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

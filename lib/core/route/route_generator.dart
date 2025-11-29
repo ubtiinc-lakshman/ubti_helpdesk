@@ -9,7 +9,7 @@ class RouteGenerator {
     // Login redirect logic
     if (isLoggedIn && settings.name != '/login') {
       return MaterialPageRoute(
-        builder: (_) => const LoginScreenNew(),
+        builder: (_) => const LoginScreen(),
       );
     }
 
@@ -17,7 +17,7 @@ class RouteGenerator {
       case '/':
       case '/login':
         return MaterialPageRoute(
-          builder: (_) => const LoginScreenNew(),
+          builder: (_) => const LoginScreen(),
         );
 
       case '/chat':
@@ -30,7 +30,7 @@ class RouteGenerator {
 
       default:
         return MaterialPageRoute(
-          builder: (_) => const LoginScreenNew(),
+          builder: (_) => const LoginScreen(),
         );
     }
   }
