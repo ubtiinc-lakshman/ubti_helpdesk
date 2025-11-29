@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../feature/chatbot/presentaion/chat_screen.dart';
-import '../../feature/login/presentation/login_screen_new.dart';
+import '../../feature/login/presentation/login_screen.dart';
 import '../../feature/profile/profile_screen.dart';
 
 class RouteGenerator {
