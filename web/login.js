@@ -4,19 +4,7 @@ window.microsoftLoginReady = false;
 window.initializeMicrosoftSDK = function () {
   console.log("initializeMicrosoftSDK() called");
 
-  /*const script = document.createElement("script");
-  script.src = "https://alcdn.msauth.net/browser/2.25.1/js/msal-browser.min.js";*/
  window.microsoftLoginReady = true;
-  /*script.onload = function () {
-    window.microsoftLoginReady = true;
-    console.log("Microsoft SDK Loaded Successfully");
-  };
-
-  script.onerror = function () {
-    console.error("Failed to load Microsoft SDK");
-  };
-*/
- // document.head.appendChild(script);
 
   console.log("initializeMicrosoftSDK() completed");
 };

@@ -90,3 +90,11 @@ flutter build web → production build
 firebase emulators:start --only hosting → local hosting environment
 Open http://localhost:5000 → test your app as it would behave after deployment
 Check console & network for issues
+
+How to use ai chat to handle azure board works like create, get, update and other function
+
+create a ticket title: login error type: bug description: not loading
+update ticket 33 title: fix homepage
+delete ticket 2
+show my tickets
+get ticket 88

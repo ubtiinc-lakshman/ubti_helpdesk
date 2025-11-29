@@ -1,4 +1,5 @@
-import 'package:chat_bubbles/chat_bubbles.dart';
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -41,111 +42,164 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Smart AI Helpdesk')),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: BlocConsumer<ChatBloc, ChatState>(
-                listener: (context, state) {
-                  if (state is ChatError) {
-                    final snack = SnackBar(content: Text(state.message));
-                    ScaffoldMessenger.of(context).showSnackBar(snack);
-                  }
-                  _scrollToBottomDelayed();
-                },
-                builder: (context, state) {
-                  List<Message> messages = [];
-                  if (state is ChatLoaded) messages = state.messages;
+      extendBodyBehindAppBar: true, // makes AppBar sit over gradient
+      //   backgroundColor: Colors.black,
 
-                  return ListView.builder(
-                    controller: _scrollController,
-                    padding:
-                        const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                    itemCount: messages.length + (state is ChatLoading ? 1 : 0),
-                    itemBuilder: (context, index) {
-                      if (index >= messages.length) {
-                        // loading indicator as a bubble
-                        return const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 8.0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: EdgeInsets.only(left: 8.0),
-                                child: Text('AI is typing...'),
-                              )
-                            ],
-                          ),
-                        );
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: const Text(
+          'Ubtiinc AI Helpdesk',
+          style: TextStyle(color: Colors.black),
+        ),
+      ),
+
+      body: Stack(
+        children: [
+          SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: BlocConsumer<ChatBloc, ChatState>(
+                    listener: (context, state) {
+                      if (state is ChatError) {
+                        final snack = SnackBar(content: Text(state.message));
+                        ScaffoldMessenger.of(context).showSnackBar(snack);
                       }
+                      _scrollToBottomDelayed();
+                    },
+                    builder: (context, state) {
+                      List<Message> messages = [];
+                      if (state is ChatLoaded) messages = state.messages;
 
-                      final msg = messages[index];
-                      final isUser = msg.role == Role.user;
-
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6.0),
-                        child: Row(
-                          mainAxisAlignment: isUser
-                              ? MainAxisAlignment.end
-                              : MainAxisAlignment.start,
-                          children: [
-                            Flexible(
-                              child: BubbleNormal(
-                                text: msg.content,
-                                isSender: isUser,
-                                tail: true,
-                                textStyle: const TextStyle(fontSize: 15),
-                                color: isUser
-                                    ? Colors.blueAccent.shade100
-                                    : Colors.grey.shade200,
+                      return ListView.builder(
+                        controller: _scrollController,
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 12, horizontal: 14),
+                        itemCount:
+                            messages.length + (state is ChatLoading ? 1 : 0),
+                        itemBuilder: (context, index) {
+                          if (index >= messages.length) {
+                            return const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 8),
+                              child: Row(
+                                children: [
+                                  SizedBox(width: 12),
+                                  Text(
+                                    "AI is typing...",
+                                    style: TextStyle(color: Colors.black45),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
-                        ),
+                            );
+                          }
+
+                          final msg = messages[index];
+                          final isUser = msg.role == Role.user;
+
+                          return Align(
+                            alignment: isUser
+                                ? Alignment.centerRight
+                                : Alignment.centerLeft,
+                            child: _glassBubble(msg.content, isUser),
+                          );
+                        },
                       );
                     },
-                  );
-                },
+                  ),
+                ),
+                _buildInputArea(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---- GLASS CHAT BUBBLE ----
+  Widget _glassBubble(String text, bool isUser) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            margin: EdgeInsets.only(
+              left: isUser ? 80 : 0,
+              right: isUser ? 0 : 80,
+            ),
+            decoration: BoxDecoration(
+              color: isUser
+                  ? Colors.black.withOpacity(0.25)
+                  : Colors.black.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: Colors.black.withOpacity(0.2),
               ),
             ),
-            const Divider(height: 1),
-            _buildInputArea(),
-          ],
+            child: Text(
+              text,
+              style: const TextStyle(
+                color: Colors.black,
+                fontSize: 15,
+                height: 1.35,
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
 
+  // ---- MODERN INPUT FIELD (MATCHES BACKGROUND) ----
   Widget _buildInputArea() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      color: Colors.white,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+      color: Colors.transparent, // <– FIXED: Matches background
+
       child: Row(
         children: [
           Expanded(
-            child: TextField(
-              controller: _controller,
-              textInputAction: TextInputAction.send,
-              onSubmitted: (_) => _send(),
-              decoration: const InputDecoration(
-                hintText: 'Describe your issue or ask the AI...',
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(12))),
-                contentPadding:
-                    EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: Colors.black.withOpacity(0.2),
+                    ),
+                  ),
+                  child: TextField(
+                    controller: _controller,
+                    style: const TextStyle(color: Colors.black),
+                    decoration: const InputDecoration(
+                      hintText: 'Describe your issue...',
+                      hintStyle: TextStyle(color: Colors.black),
+                      border: InputBorder.none,
+                    ),
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: (_) => _send(),
+                  ),
+                ),
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          CircleAvatar(
-            radius: 22,
-            backgroundColor: Colors.blue,
-            child: IconButton(
-              icon: const Icon(Icons.send, color: Colors.white),
-              onPressed: _send,
+          const SizedBox(width: 12),
+          GestureDetector(
+            onTap: _send,
+            child: const CircleAvatar(
+              radius: 26,
+              backgroundColor: Colors.blueAccent,
+              child: Icon(Icons.send, color: Colors.white),
             ),
-          )
+          ),
         ],
       ),
     );

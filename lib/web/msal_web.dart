@@ -22,6 +22,7 @@ external Object graphApiGetJS(String url, String accessToken);
 @JS()
 Future<String?> microsoftWebLogin() async {
   debugPrint("Ranjith: microsoftWebLogin called");
+  setupMSALListener();
 
   int tries = 0;
   while (tries < 10) {
@@ -34,7 +35,7 @@ Future<String?> microsoftWebLogin() async {
   if (tries == 10) return null;
   debugPrint("Ranjith: microsoftWebLogin called done ");
   debugPrint("Ranjith: microsoftWebLogin ");
-
+  String? accessToken;
   try {
     var token = await promiseToFuture(
       microsoftWebLoginJS(),
@@ -124,4 +125,24 @@ Future<String?> loginWithMicrosoft() async {
     }
   });
   return accessToken;
+}
+
+@JS()
+void setupMSALListener() {
+  window.onMessage.listen((event) {
+    if (event.data is Map && event.data['type'] == 'MS_LOGIN') {
+      final result = event.data['payload'];
+
+      final accessToken = result["accessToken"];
+      final idToken = result["idToken"];
+      final email = result["account"]["username"];
+      final name = result["idTokenClaims"]["name"];
+      debugPrint(idToken);
+      debugPrint(email);
+      debugPrint(name);
+      print("MSAL Login Success: $email");
+
+      window.location.href = "https://ubtiincpoint.web.app/chat";
+    }
+  });
 }
