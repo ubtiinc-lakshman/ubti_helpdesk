@@ -50,11 +50,13 @@ class _CommonAppBarWrapperState extends State<CommonAppBarWrapper> {
 class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? title;
   final VoidCallback? onBack;
+  final TextStyle? textStyle;
 
   const CommonAppBar({
     super.key,
     this.title,
     this.onBack,
+    this.textStyle,
   });
 
   @override
@@ -72,7 +74,7 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       title: Text(
         title ?? "",
-        style: TextStyle(color: Colors.black),
+        style: textStyle ?? TextStyle(color: Colors.black),
       ),
       centerTitle: true,
     );

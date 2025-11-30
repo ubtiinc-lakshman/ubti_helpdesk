@@ -26,6 +26,8 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       emit(LoginLoading());
       try {
         final userState = await loginUserLogic.loginViaMicrosoft();
+        LocalStorage.prefs
+            .setString("email", (userState as LoginSuccess).user.email);
         LocalStorage.prefs.setBool("isLoggedIn", true);
         LocalStorage.prefs
             .setString("userName", (userState as LoginSuccess).user.name);

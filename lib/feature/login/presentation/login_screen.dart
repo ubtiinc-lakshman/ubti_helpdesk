@@ -37,7 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
               if (state is LoginSuccess) {
                 Navigator.pushNamedAndRemoveUntil(
                   context,
-                  RouteName.home,
+                  RouteName.on_board,
                   (route) => false,
                 );
               }
@@ -92,11 +92,14 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            content: Text(
+                                "Please use microsoft login to continue")));
                         /*  Navigator.push(
                           context,
                           MaterialPageRoute(builder: (_) => const ProfileScreen()),
                         );*/
-                        Navigator.pushNamed(context, '/profile');
+                        // Navigator.pushNamed(context, '/profile');
                       },
                       child: const Text(
                         'Login with Email',

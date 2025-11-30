@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:ubti_helpdesk/common/widget/common_appbar.dart';
 
+import '../../core/storage/local_storage.dart';
 import 'logout_popup.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  ProfileScreen({super.key});
+
+  final userName = LocalStorage.prefs.getString("userName");
+  final email = LocalStorage.prefs.getString("email");
 
   @override
   Widget build(BuildContext context) {
     return CommonAppBarWrapper(
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F6FA),
+        //  backgroundColor: const Color(0xFFF4F6FA),
+        appBar: CommonAppBar(),
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
@@ -45,8 +50,8 @@ class ProfileScreen extends StatelessWidget {
                       const SizedBox(height: 16),
 
                       // Name
-                      const Text(
-                        'Ranjith Bobby',
+                      Text(
+                        userName ?? "User Name",
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
@@ -57,8 +62,8 @@ class ProfileScreen extends StatelessWidget {
                       const SizedBox(height: 6),
 
                       // Email
-                      const Text(
-                        'ranjith@example.com',
+                      Text(
+                        email ?? "User Email",
                         style: TextStyle(
                           fontSize: 16,
                           color: Colors.black54,
@@ -75,10 +80,10 @@ class ProfileScreen extends StatelessWidget {
                           color: Colors.blue.shade50,
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Local AI Assistant User',
                           style: TextStyle(
-                            color: Colors.blue,
+                            color: Theme.of(context).primaryColor,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

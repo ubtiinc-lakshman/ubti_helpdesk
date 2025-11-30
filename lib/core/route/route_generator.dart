@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ubti_helpdesk/feature/home_screen.dart';
+import 'package:ubti_helpdesk/feature/on_boarding_screen.dart';
 
 import '../../feature/chatbot/presentaion/chat_screen.dart';
 import '../../feature/login/presentation/login_screen.dart';
@@ -21,10 +22,13 @@ class RouteGenerator {
         );
 
       case RouteName.profile:
-        return MaterialPageRoute(builder: (_) => const ProfileScreen());
+        return MaterialPageRoute(builder: (_) => ProfileScreen());
 
       case RouteName.home:
         return MaterialPageRoute(builder: (_) => const HomeScreen());
+
+      case RouteName.on_board:
+        return MaterialPageRoute(builder: (_) => const OnboardingScreen());
 
       default:
         return MaterialPageRoute(
@@ -40,4 +44,5 @@ class RouteName {
   static const login = "/login";
   static const chat = "/chat";
   static const profile = "/profile";
+  static const on_board = "/on_board";
 }
