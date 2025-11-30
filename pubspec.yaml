@@ -63,8 +63,8 @@ flutter_launcher_icons:
   ios: true
   web:
     generate: true
-    image_path: "assets/icons/new_app_logo.png"
-  image_path: "assets/icons/new_app_logo.png"
+    image_path: "assets/images/app_logo.png"
+  image_path: "assets/images/app_logo.png"
   min_sdk_android: 21
 
   # The "flutter_lints" package below contains a set of recommended lints to
@@ -92,7 +92,8 @@ flutter:
     - assets/icons/microsoft_icon.png
     - assets/icons/df_logo.png
     - assets/icons/app_logo.png
-    - assets/icons/new_app_logo.png
+    - assets/icons/app_logo.png
+    - assets/images/app_logo.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware

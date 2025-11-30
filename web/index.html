@@ -18,43 +18,66 @@
     <meta charset="UTF-8">
     <meta content="IE=Edge" http-equiv="X-UA-Compatible">
     <meta content="A new Flutter project." name="description">
-
-    <!-- Splash + Loader Styles -->
     <style>
-        body {
-          margin: 0;
-          background: #FFFFFF;
-        }
-
+        /* Fullscreen centered splash */
         #splash-screen {
           position: fixed;
+          inset: 0;
+          background: #ffffff;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 999999;
+        }
+
+        /* Full wrapper (loader radius) */
+        .logo-wrapper {
+          position: relative;
+          width: min(35vw, 200px);
+          height: min(35vw, 200px);
+        }
+
+        /* Circular container for logo - THIS makes the logo fit inside circle */
+        .logo-circle {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+
+          width: 50%;                 /* circle size */
+          height: 50%;
+          border-radius: 50%;         /* circular shape */
+          overflow: hidden;           /* prevents logo from overflowing */
+          background: #ffffff;
+          z-index: 2;
+
+          display: flex;
+          justify-content: center;
+          align-items: center;
+        }
+
+        /* The logo inside the circle */
+        #splash-logo {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;          /* fills the circle without distortion */
+        }
+
+        /* Rotating ring outside the circle */
+        .ring-loader {
+          position: absolute;
           top: 0;
           left: 0;
           width: 100%;
           height: 100%;
-          background: #FFFFFF;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          z-index: 99999;
-          transition: opacity 0.5s ease;
-        }
 
-        #splash-logo {
-          width: 140px;
-          height: auto;
-          margin-bottom: 20px;
-        }
-
-        /* Simple Circular Loader */
-        .loader {
-          border: 5px solid #e0e0e0;
-          border-top: 5px solid #000000; /* Main loader color (black). Change if needed */
           border-radius: 50%;
-          width: 45px;
-          height: 45px;
-          animation: spin 0.8s linear infinite;
+          border: 6px solid transparent;
+          border-top-color: #007bff;
+          border-right-color: #007bff;
+
+          animation: spin 1.2s linear infinite;
+          z-index: 1;
         }
 
         @keyframes spin {
@@ -62,10 +85,61 @@
           100% { transform: rotate(360deg); }
         }
     </style>
+
+
+    <!--  Splash + Loader Styles
+     <style>
+         body {
+           margin: 0;
+           background: #FFFFFF;
+         }
+
+         #splash-screen {
+           position: fixed;
+           top: 0;
+           left: 0;
+           width: 100%;
+           height: 100%;
+           background: #FFFFFF;
+           display: flex;
+           flex-direction: column;
+           align-items: center;
+           justify-content: center;
+           z-index: 99999;
+           transition: opacity 0.5s ease;
+         }
+
+         #splash-logo {
+           width: 140px;
+           height: auto;
+           margin-bottom: 20px;
+         }
+
+         /* Simple Circular Loader */
+         .loader {
+           border: 5px solid #e0e0e0;
+           border-top: 5px solid #000000; /* Main loader color (black). Change if needed */
+           border-radius: 50%;
+           width: 45px;
+           height: 45px;
+           animation: spin 0.8s linear infinite;
+         }
+
+         @keyframes spin {
+           0% { transform: rotate(0deg); }
+           100% { transform: rotate(360deg); }
+         }
+     </style>-->
     <!-- Splash Screen -->
-    <div id="splash-screen">
-        <img alt="Loading..." id="splash-logo" src="new_app_logo.png"/>
+    <!--<div id="splash-screen">
+        <img alt="Loading..." id="splash-logo" src="assets/images/app_logo.png"/>
         <div class="loader"></div>
+    </div>-->
+    <div id="splash-screen">
+        <div class="logo-wrapper">
+            <img alt="Logo" id="splash-logo" src="assets/images/app_logo.png">
+            <div class="ring-loader"></div>
+        </div>
     </div>
     <!-- iOS meta tags & icons -->
     <meta content="yes" name="apple-mobile-web-app-capable">

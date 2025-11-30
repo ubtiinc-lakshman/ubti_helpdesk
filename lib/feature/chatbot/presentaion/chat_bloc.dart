@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -230,6 +228,11 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     _addUserMessage(text, emit);
 
     // Detect commands (all separate functions)
+
+    if (text.toLowerCase().startsWith("azure help")) {
+      return await _handleHelpContent(text, emit);
+    }
+
     if (text.toLowerCase().startsWith("create a ticket")) {
       return await _handleCreateTicket(text, emit);
     }
@@ -252,6 +255,21 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
     // Normal AI Chat message
     await _handleAiChat(text, emit);
+  }
+
+  Future<void> _handleHelpContent(String text, Emitter<ChatState> emit) async {
+    try {
+      return _sendAssistant(
+        emit,
+        "**Example:**\n"
+        "create a ticket title: Login error type: Issue description: Not loading\n"
+        "update ticket 33 title: Fix homepage\n"
+        "delete ticket 2\n"
+        "get ticket 88",
+      );
+    } catch (e) {
+      _sendAssistant(emit, "❌ Failed: ${e.toString()}");
+    }
   }
 
   Future<void> _handleCreateTicket(String text, Emitter<ChatState> emit) async {

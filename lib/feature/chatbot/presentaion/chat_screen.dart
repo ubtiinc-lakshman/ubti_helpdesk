@@ -47,7 +47,14 @@ class _ChatScreenState extends State<ChatScreen> {
         extendBodyBehindAppBar: true, // makes AppBar sit over gradient
         //   backgroundColor: Colors.black,
 
-        appBar: const CommonAppBar(title: "Ubtiinc AI Helpdesk"),
+        appBar: CommonAppBar(
+          title: "AI Helpdesk",
+          textStyle: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: Theme.of(context).primaryColor,
+          ),
+        ),
 
         body: Stack(
           children: [
@@ -176,7 +183,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     controller: _controller,
                     style: const TextStyle(color: Colors.black),
                     decoration: const InputDecoration(
-                      hintText: 'Describe your issue...',
+                      hintText: 'Ask anything or Describe your issue...',
                       hintStyle: TextStyle(color: Colors.black),
                       border: InputBorder.none,
                     ),
@@ -190,10 +197,10 @@ class _ChatScreenState extends State<ChatScreen> {
           const SizedBox(width: 12),
           GestureDetector(
             onTap: _send,
-            child: const CircleAvatar(
+            child: CircleAvatar(
               radius: 26,
-              backgroundColor: Colors.blueAccent,
-              child: Icon(Icons.send, color: Colors.white),
+              backgroundColor: Theme.of(context).primaryColor,
+              child: Icon(Icons.arrow_upward_rounded, color: Colors.white),
             ),
           ),
         ],
