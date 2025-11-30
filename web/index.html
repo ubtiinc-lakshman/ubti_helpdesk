@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <!--
+        If you are serving your web app in a path other than the root, change the
+        href value below to reflect the base path you are serving from.
+
+        The path provided below has to start and end with a slash "/" in order for
+        it to work correctly.
+
+        For more details:
+        * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+        This is a placeholder for base href that will be replaced by the value of
+        the `&#45;&#45;base-href` argument provided to `flutter build`.
+      &ndash;&gt;-->
+    <base href="/"/>
+    <meta charset="UTF-8">
+    <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+    <meta content="A new Flutter project." name="description">
+
+    <!-- Splash + Loader Styles -->
+    <style>
+        body {
+          margin: 0;
+          background: #FFFFFF;
+        }
+
+        #splash-screen {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: #FFFFFF;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          z-index: 99999;
+          transition: opacity 0.5s ease;
+        }
+
+        #splash-logo {
+          width: 140px;
+          height: auto;
+          margin-bottom: 20px;
+        }
+
+        /* Simple Circular Loader */
+        .loader {
+          border: 5px solid #e0e0e0;
+          border-top: 5px solid #000000; /* Main loader color (black). Change if needed */
+          border-radius: 50%;
+          width: 45px;
+          height: 45px;
+          animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+    </style>
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <img alt="Loading..." id="splash-logo" src="new_app_logo.png"/>
+        <div class="loader"></div>
+    </div>
+    <!-- iOS meta tags & icons -->
+    <meta content="yes" name="apple-mobile-web-app-capable">
+    <meta content="black" name="apple-mobile-web-app-status-bar-style">
+    <meta content="ubti_helpdesk" name="apple-mobile-web-app-title">
+    <link href="icons/Icon-192.png" rel="apple-touch-icon">
+
+    <!-- Favicon -->
+    <link href="favicon.png" rel="icon" type="image/png"/>
+
+    <title>ubti_helpdesk</title>
+    <link href="manifest.json" rel="manifest">
+    <!-- 1. Load MSAL -->
+    <script src="https://alcdn.msauth.net/browser/2.38.0/js/msal-browser.min.js"></script>
+
+    <!-- 1. Load your dynamic MSAL loader -->
+    <script src="login.js"></script>
+
+    <!-- 2. Call initialize immediately (this is VERY important) -->
+    <script>
+        console.log("Calling initializeMicrosoftSDK() early");
+        initializeMicrosoftSDK();
+    </script>
+
+    <script>
+        // The value below is injected by flutter build, do not touch.
+        const serviceWorkerVersion = null;
+    </script>
+    <script>
+        window._msalConfig = {
+          clientId: "d5a4b118-30d4-4267-9dcf-155588932b05",
+          authority: "https://login.microsoftonline.com/common",
+          redirectUri: window.location.origin,
+          scopes: ["openid", "profile", "email", "User.Read", "offline_access"]
+        };
+    </script>
+    <!-- <script>
+         // The value below is injected by flutter build, do not touch.
+         const serviceWorkerVersion = null;
+     </script>
+     &lt;!&ndash; MSAL Browser &ndash;&gt;
+     <script src="https://alcdn.msauth.net/browser/2.38.0/js/msal-browser.min.js"></script>-->
+    <script src="msal_auth.js"></script>  <!-- your custom JS -->
+    <script>
+        self.window = self;
+         self.globalThis = self;
+    </script>
+    <!-- Flutter Loader -->
+    <script async src="flutter_bootstrap.js"></script>
+    <!-- This script adds the flutter initialization JS code -->
+    <script defer src="flutter.js"></script>
+    <!-- Remove splash after Flutter's first frame -->
+    <script>
+        window.addEventListener('flutter-first-frame', function () {
+          let splash = document.getElementById('splash-screen');
+          if (splash) {
+            splash.style.opacity = 0;
+            setTimeout(() => splash.remove(), 500); // smooth fade-out
+          }
+        });
+    </script>
+</head>
+<body>
+<script>
+    // Optional: Check that microsoftWebLogin exists before Flutter runs
+    console.log('MSAL and custom JS loaded:', !!window.microsoftWebLogin);
+</script>
+<script>
+    window.addEventListener('load', function(ev) {
+      // Download main.dart.js
+      _flutter.loader.loadEntrypoint({
+        serviceWorker: {
+          serviceWorkerVersion: serviceWorkerVersion,
+        },
+        onEntrypointLoaded: function(engineInitializer) {
+          engineInitializer.initializeEngine().then(function(appRunner) {
+            appRunner.runApp();
+          });
+        }
+      });
+    });
+</script>
+</body>
+</html>
