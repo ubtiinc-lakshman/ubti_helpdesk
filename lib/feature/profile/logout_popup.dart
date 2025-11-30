@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:ubti_helpdesk/core/storage/local_storage.dart';
+
+import '../../core/route/route_generator.dart';
 
 void showLogoutDialog(BuildContext context) {
   showDialog(
@@ -31,7 +34,12 @@ void showLogoutDialog(BuildContext context) {
               ),
             ),
             onPressed: () {
-              Navigator.popAndPushNamed(context, '/login');
+              LocalStorage.prefs.setBool("isLoggedIn", false);
+              Navigator.pushNamedAndRemoveUntil(
+                context,
+                RouteName.login,
+                (route) => false,
+              );
             },
             child: const Text("Logout"),
           ),

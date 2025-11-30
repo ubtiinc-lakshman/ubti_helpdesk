@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_web_plugins/flutter_web_plugins.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ubti_helpdesk/core/network/gemini_api_client.dart';
 import 'package:ubti_helpdesk/feature/login/domain/login_user_logic.dart';
 import 'package:ubti_helpdesk/services/azure_ticket_service.dart';
@@ -15,6 +14,7 @@ import 'core/model/project_config_model.dart';
 import 'core/network/api_client.dart';
 import 'core/network/network_logic.dart';
 import 'core/route/route_generator.dart';
+import 'core/storage/local_storage.dart';
 import 'feature/chatbot/data/chat_repository.dart';
 import 'feature/chatbot/presentaion/chat_bloc.dart';
 import 'feature/login/data/login_data_source_usacase_impl.dart';
@@ -42,8 +42,8 @@ Future<void> main() async {
     pat: projectConfig?.appProject?.pat ?? '',
   );
 
-  final prefs = await SharedPreferences.getInstance();
-  final token = prefs.getString("token");
+  await LocalStorage.init(); // <-- shared preference initialize here
+  final isLoggedIn = LocalStorage.prefs.getBool("isLoggedIn") ?? false;
 
   final chatRepository = ChatRepository(
     apiClient: apiClient,
@@ -78,7 +78,7 @@ Future<void> main() async {
               ),
             ),
           ],
-          child: MyApp(isLoggedIn: token != null),
+          child: MyApp(isLoggedIn: isLoggedIn),
         ),
       ),
     );
@@ -98,7 +98,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Smart AI Helpdesk',
       theme: ThemeData(primarySwatch: Colors.blue),
-      initialRoute: '/',
+      initialRoute: isLoggedIn ? RouteName.home : RouteName.login,
       onGenerateRoute: (settings) =>
           RouteGenerator.generateRoute(settings, isLoggedIn),
     );

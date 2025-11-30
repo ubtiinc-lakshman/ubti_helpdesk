@@ -1,5 +1,17 @@
 # ubti_helpdesk
 
+---
+
+## Table of Contents
+
+1. [Setup](#setup)
+2. [Fixing Expired Gemini API Key](#%F0%9F%94%90-fixing-expired-gemini-api-key)
+3. [Flutter Web App](#flutter-web-app-)
+4. [AI Chat for Azure Boards](#%F0%9F%A4%96-ai-chat-for-azure-boards)
+5. [References](#references)
+
+---
+
 ## Setup
 
 Before running the project, you need to configure your environment secrets.
@@ -86,15 +98,51 @@ Start your app normally:
 - Do **not** commit `.env` files or keys to GitHub.
 - If issues continue, repeat the steps with a brand-new project in AI Studio.
 
-flutter build web → production build
-firebase emulators:start --only hosting → local hosting environment
-Open http://localhost:5000 → test your app as it would behave after deployment
-Check console & network for issues
+# Flutter Web App 🚀
 
-How to use ai chat to handle azure board works like create, get, update and other function
+## 📦 Build & Local Hosting
 
-create a ticket title: login error type: bug description: not loading
-update ticket 33 title: fix homepage
+1. **Build Flutter web for production:**
+2. firebase emulators:start --only hosting
+
+```bash
+firebase emulators:start --only hosting
+```
+
+3. Open your app locally:
+   http://localhost:5000
+
+```bash
+flutter build web
+```
+
+🤖 AI Chat for Azure Boards
+Manage your Azure Boards tasks using AI commands:
+**Create a Ticket**
+**Example:**
+create a ticket
+title: "Login error"
+type: "Issue"
+description: "Not loading"
+
+**Update a Ticket**
+**Example:**
+update ticket 33
+title: "Fix homepage"
+
+**Delete a Ticket**
+**Example:**
 delete ticket 2
+
+**Show My Tickets**
+**Example:**
 show my tickets
+
+**Get a Ticket by ID**
+**Example:**
 get ticket 88
+
+
+
+
+

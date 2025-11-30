@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ubti_helpdesk/feature/home_screen.dart';
 
 import '../../feature/chatbot/presentaion/chat_screen.dart';
 import '../../feature/login/presentation/login_screen.dart';
@@ -6,27 +7,24 @@ import '../../feature/profile/profile_screen.dart';
 
 class RouteGenerator {
   static Route<dynamic> generateRoute(RouteSettings settings, bool isLoggedIn) {
-    // Login redirect logic
-    if (isLoggedIn && settings.name != '/login') {
-      return MaterialPageRoute(
-        builder: (_) => const LoginScreen(),
-      );
-    }
 
     switch (settings.name) {
-      case '/':
-      case '/login':
+      case RouteName.default_route:
+      case RouteName.login:
         return MaterialPageRoute(
           builder: (_) => const LoginScreen(),
         );
 
-      case '/chat':
+      case RouteName.chat:
         return MaterialPageRoute(
           builder: (_) => const ChatScreen(),
         );
 
-      case '/profile':
+      case RouteName.profile:
         return MaterialPageRoute(builder: (_) => const ProfileScreen());
+
+      case RouteName.home:
+        return MaterialPageRoute(builder: (_) => const HomeScreen());
 
       default:
         return MaterialPageRoute(
@@ -34,4 +32,12 @@ class RouteGenerator {
         );
     }
   }
+}
+
+class RouteName {
+  static const default_route = "/";
+  static const home = "/home";
+  static const login = "/login";
+  static const chat = "/chat";
+  static const profile = "/profile";
 }

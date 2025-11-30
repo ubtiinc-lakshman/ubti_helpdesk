@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ubti_helpdesk/common/widget/common_appbar.dart';
 
+import '../../../core/route/route_generator.dart';
 import 'bloc/login_bloc.dart';
 import 'bloc/login_event.dart';
 import 'bloc/login_state.dart';
@@ -34,7 +35,11 @@ class _LoginScreenState extends State<LoginScreen> {
               }
 
               if (state is LoginSuccess) {
-                Navigator.pushReplacementNamed(context, '/chat');
+                Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  RouteName.home,
+                  (route) => false,
+                );
               }
             },
             builder: (context, state) {
@@ -46,7 +51,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   SizedBox(
                     height: 160,
                     child: Image.asset(
-                      'assets/icons/new_app_logo.png',
+                      'assets/images/app_logo.png',
                       fit: BoxFit.contain,
                     ),
                   ),
