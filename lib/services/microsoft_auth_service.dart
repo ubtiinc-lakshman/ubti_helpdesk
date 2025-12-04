@@ -4,7 +4,21 @@ import '../mobile/msal_mobile.dart';
 import '../web/msal_web.dart';
 
 class MicrosoftAuthService {
-  final mobile = MsalMobile();
+  final String clientId;
+  final String authority;
+
+  late final MsalMobile mobile;
+
+  MicrosoftAuthService({
+    required this.clientId,
+    required this.authority,
+  }) {
+    // Assign values to MsalMobile
+    mobile = MsalMobile(
+      clientId: clientId,
+      authority: authority,
+    );
+  }
 
   /// Cross-platform Microsoft login
   Future<String?> signIn() async {

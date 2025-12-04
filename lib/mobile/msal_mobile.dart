@@ -1,9 +1,14 @@
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:msal_flutter/msal_flutter.dart';
 
 class MsalMobile {
-  final clientId = dotenv.env['CLIENT_ID'] ?? '';
-  final authority = dotenv.env['AUTHORITY'] ?? '';
+  final String clientId;
+  final String authority;
+
+  MsalMobile({
+    required this.clientId,
+    required this.authority,
+  });
+
   static final scopes = ["openid", "profile", "email"];
 
   late final PublicClientApplication pca;
@@ -15,7 +20,8 @@ class MsalMobile {
       pca = await PublicClientApplication.createPublicClientApplication(
         clientId,
         authority: authority,
-        redirectUri: "msauth.com.example.ubti_helpdesk://auth",
+        redirectUri:
+            "msauth://com.example.ubti_helpdesk/lvGC0B4SWYU8tNPHg%2FbdMjQinZQ%3D",
       );
       _initialized = true;
     }

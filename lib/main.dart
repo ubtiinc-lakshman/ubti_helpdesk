@@ -34,8 +34,10 @@ Future<void> main() async {
   if (projectConfig == null) {
     projectConfig = await NetworkLogic().fetchProjectConfigAPI();
   }
-  final apiClient = ApiClient();
-  final geminiClient = GeminiApiClient();
+  final apiClient =
+      ApiClient(apiKey: projectConfig?.appProject?.openAiKey ?? '');
+  final geminiClient =
+      GeminiApiClient(apiKey: projectConfig?.appProject?.geminiKey ?? '');
   final ticketService = AzureBoardService(
     organization: projectConfig?.appProject?.organisation ?? '',
     project: projectConfig?.appProject?.project ?? '',
@@ -44,48 +46,51 @@ Future<void> main() async {
 
   await LocalStorage.init(); // <-- shared preference initialize here
   final isLoggedIn = LocalStorage.prefs.getBool("isLoggedIn") ?? false;
+  LocalStorage.prefs
+      .setString("clientId", projectConfig?.appProject?.clientId ?? '');
+  LocalStorage.prefs
+      .setString("authority", projectConfig?.appProject?.authority ?? '');
 
   final chatRepository = ChatRepository(
     apiClient: apiClient,
     geminiApiClient: geminiClient,
   );
   final client = http.Client();
-  final msalService = MicrosoftAuthService();
+
+  final msalService = MicrosoftAuthService(
+    authority: projectConfig?.appProject?.authority ?? '',
+    clientId: projectConfig?.appProject?.clientId ?? '',
+  );
   final authRemote = AuthRemoteDataSourceImpl(client);
   final authRepository = AuthRepositoryImpl(authRemote);
   final loginLogic = LoginUserLogic(authRepository, msalService);
-  runZonedGuarded(() {
-    runApp(
-      MultiRepositoryProvider(
+  runApp(
+    MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<AuthRemoteDataSource>.value(value: authRemote),
+        RepositoryProvider<AuthRepository>.value(value: authRepository),
+        RepositoryProvider<LoginUserLogic>.value(value: loginLogic),
+        RepositoryProvider.value(value: chatRepository),
+        RepositoryProvider.value(value: ticketService),
+      ],
+      child: MultiBlocProvider(
         providers: [
-          RepositoryProvider<AuthRemoteDataSource>.value(value: authRemote),
-          RepositoryProvider<AuthRepository>.value(value: authRepository),
-          RepositoryProvider<LoginUserLogic>.value(value: loginLogic),
-          RepositoryProvider.value(value: chatRepository),
-          RepositoryProvider.value(value: ticketService),
+          BlocProvider(
+            create: (context) => LoginBloc(
+              loginUserLogic: context.read<LoginUserLogic>(),
+            ),
+          ),
+          BlocProvider(
+            create: (context) => ChatBloc(
+              chatRepository: context.read<ChatRepository>(),
+              ticketService: context.read<AzureBoardService>(),
+            ),
+          ),
         ],
-        child: MultiBlocProvider(
-          providers: [
-            BlocProvider(
-              create: (context) => LoginBloc(
-                loginUserLogic: context.read<LoginUserLogic>(),
-              ),
-            ),
-            BlocProvider(
-              create: (context) => ChatBloc(
-                chatRepository: context.read<ChatRepository>(),
-                ticketService: context.read<AzureBoardService>(),
-              ),
-            ),
-          ],
-          child: MyApp(isLoggedIn: isLoggedIn),
-        ),
+        child: MyApp(isLoggedIn: isLoggedIn),
       ),
-    );
-  }, (error, stack) {
-    print('Caught error: $error');
-    print('Stack trace: $stack');
-  });
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -104,4 +109,3 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-
