@@ -5,13 +5,20 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:jwt_decode/jwt_decode.dart';
 
+import '../../../core/storage/local_storage.dart';
 import '../../../services/microsoft_auth_service.dart';
 import 'login_data_source_usecase.dart';
 import 'login_dto.dart';
 
+final String clientId = LocalStorage.prefs.getString("clientId") ?? '';
+final String authority = LocalStorage.prefs.getString("authority") ?? '';
+
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final http.Client client;
-  final auth = MicrosoftAuthService();
+  final auth = MicrosoftAuthService(
+    clientId: clientId,
+    authority: authority,
+  );
 
   AuthRemoteDataSourceImpl(this.client);
 

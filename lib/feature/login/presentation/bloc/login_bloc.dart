@@ -33,7 +33,13 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
             .setString("userName", (userState as LoginSuccess).user.name);
         emit(userState);
       } catch (e) {
-        final errorMessage = e?.toString() ?? 'Unknown error occurred';
+        String errorMessage;
+        // Check for the specific error
+        if (e is FormatException && e.message.contains("Invalid token")) {
+          errorMessage = "User not available";
+        } else {
+          errorMessage = e?.toString() ?? "Unknown error occurred";
+        }
         print("ranjith on<MSLoginButtonPressed> :$errorMessage");
         emit(LoginFailure(errorMessage));
       }

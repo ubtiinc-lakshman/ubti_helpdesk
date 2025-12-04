@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:html';
 import 'dart:js_util';
 
@@ -6,6 +7,9 @@ import 'package:js/js.dart';
 
 @JS('microsoftWebLogin')
 external Object microsoftWebLoginJS();
+
+@JS('microsoftWebLoginNew')
+external Object microsoftWebLoginNew(String redirectUri);
 
 @JS('microsoftWebLogout')
 external Object microsoftWebLogoutJS();
@@ -19,7 +23,7 @@ external Object graphApiGetJS(String url, String accessToken);
 @JS()
 Future<String?> microsoftWebLogin() async {
   debugPrint("Ranjith: microsoftWebLogin called");
-  setupMSALListener();
+  // setupMSALListener();
 
   int tries = 0;
   while (tries < 10) {
@@ -56,6 +60,34 @@ Future<String?> microsoftWebLogin() async {
     debugPrint("MSAL login error: $errorMessage");
     return null;
   }
+}
+
+Future<String?> login() async {
+  final completer = Completer<String?>();
+
+  final sub = window.onMessage.listen((event) {
+    final data = event.data;
+    if (data is Map) {
+      if (data['type'] == 'msal_redirect_result') {
+        completer.complete(data['payload']?['accessToken']);
+      } else if (data['type'] == 'msal_redirect_error') {
+        completer.complete(null);
+      }
+    }
+  });
+
+  try {
+    final token = await promiseToFuture<String?>(microsoftWebLoginJS());
+    if (!completer.isCompleted) {
+      completer.complete(token);
+    }
+  } catch (_) {
+    if (!completer.isCompleted) completer.complete(null);
+  }
+
+  final result = await completer.future;
+  await sub.cancel();
+  return result;
 }
 
 @JS()
@@ -105,9 +137,9 @@ void setupMSALListener() {
       final idToken = result["idToken"];
       final email = result["account"]["username"];
       final name = result["idTokenClaims"]["name"];
-      debugPrint(idToken);
-      debugPrint(email);
-      debugPrint(name);
+      print("setupMSALListener: $idToken");
+      print("email: $email");
+      print("name: $name");
       print("MSAL Login Success: $email");
 
       // window.location.href = "https://ubtiincpoint.web.app/chat";

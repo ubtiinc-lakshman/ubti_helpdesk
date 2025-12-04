@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:ubti_helpdesk/common/widget/common_appbar.dart';
 import 'package:ubti_helpdesk/feature/profile/logout_popup.dart';
 
+import '../common/widget/responsive_layout.dart';
 import '../core/route/route_generator.dart';
 import 'app_logo_background.dart';
 
@@ -18,6 +19,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = Responsive.isMobile(context);
+
     return CommonAppBarWrapper(
       child: Scaffold(
         appBar: AppBar(
@@ -29,58 +32,102 @@ class _HomeScreenState extends State<HomeScreen> {
               color: Theme.of(context).primaryColor,
             ),
           ),
-          leading: IconButton(
-            icon: const Icon(Icons.menu),
+          leading: isMobile
+              ? Builder(
+                  builder: (context) => IconButton(
+                    icon: const Icon(Icons.menu),
+                    onPressed: () => Scaffold.of(context).openDrawer(),
+                  ),
+                )
+              : IconButton(
+                  icon: const Icon(Icons.menu),
             onPressed: () => setState(() => isMenuOpen = !isMenuOpen),
           ),
         ),
-        body: Row(
-          children: [
-            // ---------- SIDEBAR (HIDE + COLLAPSE) ----------
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              width: !isMenuOpen
-                  ? 0
-                  : isCollapsed
-                      ? 70
-                      : 240,
-              curve: Curves.easeInOut,
-              child: isMenuOpen ? _buildSidebar() : null,
-            ),
+        drawer: Drawer(child: _buildSidebar()),
+        body: isMobile ? _buildMobileLayout(context) : _buildWebLayout(context),
+      ),
+    );
+  }
 
-            // ---------- MAIN CONTENT ----------
-            Expanded(
+  Widget _buildMobileLayout(BuildContext context) {
+    return Center(
+      child: Scaffold(
+        drawer: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          width: isMenuOpen ? (isCollapsed ? 70 : 240) : 0,
+          child: isMenuOpen ? _buildSidebar() : null,
+        ),
+        body: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Center(
               child: BackgroundLogo(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 700),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        _DashboardCard(
-                          title: "Chat AI",
-                          icon: Icons.chat_bubble_outline,
-                          onTap: () =>
-                              Navigator.pushNamed(context, RouteName.chat),
-                        ),
-                        _DashboardCard(
-                          title: "Profile",
-                          icon: Icons.person_outline,
-                          onTap: () =>
-                              Navigator.pushNamed(context, RouteName.profile),
-                        ),
-                      ],
-                    ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _DashboardCard(
+                        title: "Chat AI",
+                        icon: Icons.chat_bubble_outline,
+                        onTap: () =>
+                            Navigator.pushNamed(context, RouteName.chat),
+                      ),
+                      const SizedBox(height: 20),
+                      _DashboardCard(
+                        title: "Profile",
+                        icon: Icons.person_outline,
+                        onTap: () =>
+                            Navigator.pushNamed(context, RouteName.profile),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            )
+            ),
           ],
         ),
       ),
     );
   }
 
+  Widget _buildWebLayout(BuildContext context) {
+    return Row(
+      children: [
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          width: isMenuOpen ? (isCollapsed ? 70 : 240) : 0,
+          child: isMenuOpen ? _buildSidebar() : null,
+        ),
+        Expanded(
+          child: BackgroundLogo(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 900),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _DashboardCard(
+                      title: "Chat AI",
+                      icon: Icons.chat_bubble_outline,
+                      onTap: () => Navigator.pushNamed(context, RouteName.chat),
+                    ),
+                    _DashboardCard(
+                      title: "Profile",
+                      icon: Icons.person_outline,
+                      onTap: () =>
+                          Navigator.pushNamed(context, RouteName.profile),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        )
+      ],
+    );
+  }
   // ---------------- SIDEBAR WIDGET ----------------
   Widget _buildSidebar() {
     return Container(
@@ -95,7 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       child: Column(
         children: [
-          const SizedBox(height: 20),
+          SizedBox(height: 20),
 
           // Collapse Button
           Align(
@@ -109,7 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          const SizedBox(height: 20),
+          SizedBox(height: 20),
 
           // Logo / Title
           if (!isCollapsed)
@@ -122,7 +169,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-          const SizedBox(height: 30),
+          SizedBox(height: 30),
 
           // Menu items
           _menuTile(
@@ -136,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> {
             onTap: () => Navigator.pushNamed(context, RouteName.profile),
           ),
 
-          const Spacer(),
+          Spacer(),
 
           _menuTile(
             label: "Logout",
@@ -144,7 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
             onTap: () => showLogoutDialog(context),
           ),
 
-          const SizedBox(height: 20),
+          SizedBox(height: 20),
         ],
       ),
     );
@@ -164,7 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Icon(icon, size: 22),
             if (!isCollapsed) ...[
-              const SizedBox(width: 15),
+              SizedBox(width: 15),
               Text(
                 label,
                 style:

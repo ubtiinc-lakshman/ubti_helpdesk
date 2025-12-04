@@ -1,0 +1,70 @@
+<!--
+<!DOCTYPE html>
+<html>
+<body>
+<script>
+    // This page loads AFTER login, inside the popup
+    console.log("Auth redirect handler loaded");
+
+    if (window.opener && window.opener.msalInstance) {
+        window.opener.msalInstance.handleRedirectPromise().then((response) => {
+            console.log("Auth redirect handler response");
+            // Send response back to Flutter window
+            window.opener.postMessage(
+                { type: "msal_redirect_result", payload: response },
+                window.location.origin
+            );
+                        console.log("Auth redirect window.close");
+
+            window.close();
+        });
+    } else {
+        console.error("MSAL instance not found in opener");
+        window.close();
+    }
+</script>
+</body>
+</html>
+-->
+<!--
+
+<!DOCTYPE html>
+<html>
+<body>
+<script>
+    // extract ?code=xxxxx
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+
+    // send code back to opener
+    if (window.opener) {
+        window.opener.postMessage({ code }, window.location.origin);
+        window.close();
+    } else {
+        document.body.innerHTML = "Cannot close popup";
+    }
+</script>
+</body>
+</html>-->
+<!--
+<!DOCTYPE html>
+<html>
+<head>
+    <script>
+        // receive token and close popup
+        window.opener?.postMessage(location.hash, window.location.origin);
+        window.close();
+    </script>
+</head>
+<body>Authenticating...</body>
+</html>-->
+<script>
+    // Notify parent
+    window.opener.postMessage({ type: 'MS_LOGIN' }, '*');
+
+    // Close popup
+  //  window.close();
+<!--
+    window.location.href = window.location.origin;
+-->
+</script>

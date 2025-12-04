@@ -30,9 +30,20 @@ _g.microsoftWebLogin = async function() {
     const result = await instance.loginPopup({
       scopes: _g._msalConfig.scopes
     });
+
+    // send to Flutter Web listener
+    window.postMessage(
+      { type: "MS_LOGIN", payload: result },
+      "*"
+    );
+
     return result.accessToken ?? '';
+
   } catch (e) {
-    console.error('MSAL loginPopup error', e);
+    window.postMessage(
+      { type: "MS_LOGIN_ERROR", payload: e },
+      "*"
+    );
     throw e;
   }
 };

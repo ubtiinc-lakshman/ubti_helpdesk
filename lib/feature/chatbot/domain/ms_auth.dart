@@ -5,14 +5,19 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:jwt_decode/jwt_decode.dart';
 
+import '../../../core/storage/local_storage.dart';
 import '../../../services/microsoft_auth_service.dart';
 final FlutterAppAuth appAuth = FlutterAppAuth();
 final storage = FlutterSecureStorage();
-
+final String clientId = LocalStorage.prefs.getString("clientId") ?? '';
+final String authority = LocalStorage.prefs.getString("authority") ?? '';
 
 Future<String?> loginWithMicrosoft() async {
   String? microsoftToken;
-  final auth = MicrosoftAuthService();
+  final auth = MicrosoftAuthService(
+    authority: authority,
+    clientId: clientId,
+  );
   microsoftToken = await auth.signIn();
 
   if (microsoftToken == null) return null;

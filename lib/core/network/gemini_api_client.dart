@@ -1,11 +1,12 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 
 class GeminiApiClient {
-  final String _apiKey = dotenv.env['GEMINI_API_KEY'] ?? '';
+  final String apiKey;
+
+  GeminiApiClient({required this.apiKey});
 
   Future<String> sendMessage(String userMessage) async {
     final url = Uri.parse(
@@ -25,7 +26,7 @@ class GeminiApiClient {
       url,
       headers: {
         'Content-Type': 'application/json',
-        'x-goog-api-key': _apiKey,
+        'x-goog-api-key': apiKey,
       },
       body: body,
     );

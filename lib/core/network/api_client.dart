@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 
 class ApiClient {
-  final String _base = 'https://api.openai.com/v1';
+  final String apiKey;
 
-  String get _apiKey => dotenv.env['OPENAI_API_KEY'] ?? '';
+  ApiClient({required this.apiKey});
+  final String _base = 'https://api.openai.com/v1';
 
   Future<Map<String, dynamic>> createChatCompletion({
     required List<Map<String, String>> messages,
@@ -24,7 +24,7 @@ class ApiClient {
       url,
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': 'Bearer $_apiKey',
+        'Authorization': 'Bearer $apiKey',
       },
       body: jsonEncode(body),
     );
