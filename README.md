@@ -10,6 +10,12 @@
 4. [AI Chat for Azure Boards](#ai-chat-for-azure-boards)
 ---
 
+## Let's start to build and run locally
+
+```bash
+flutter run -d chrome
+```
+
 ## Setup
 
 Before running the project, you need to configure your environment secrets.
